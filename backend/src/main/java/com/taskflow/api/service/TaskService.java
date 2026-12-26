@@ -6,8 +6,10 @@ import com.taskflow.api.entity.Category;
 import com.taskflow.api.entity.Tag;
 import com.taskflow.api.entity.Task;
 import com.taskflow.api.entity.User;
+import com.taskflow.api.enums.RecurrenceType;
 import com.taskflow.api.enums.TaskPriority;
 import com.taskflow.api.enums.TaskStatus;
+import com.taskflow.api.exception.BadRequestException;
 import com.taskflow.api.exception.ResourceNotFoundException;
 import com.taskflow.api.repository.CategoryRepository;
 import com.taskflow.api.repository.TagRepository;
@@ -48,17 +50,28 @@ public class TaskService {
 
         Set<Tag> tags = getOrCreateTags(userId, request.getTagNames(), user);
 
+        TaskPriority priority = request.getPriority() != null
+                ? parsePriority(request.getPriority())
+                : TaskPriority.MEDIUM;
+        TaskStatus status = request.getStatus() != null
+                ? parseStatus(request.getStatus())
+                : TaskStatus.PENDING;
+        RecurrenceType recurrenceType = request.getRecurrenceType() != null
+                ? request.getRecurrenceType()
+                : RecurrenceType.NONE;
+
         Task task = Task.builder()
                 .user(user)
                 .category(category)
                 .title(request.getTitle())
                 .description(request.getDescription())
-                .priority(request.getPriority() != null ? TaskPriority.valueOf(request.getPriority()) : TaskPriority.MEDIUM)
-                .status(request.getStatus() != null ? TaskStatus.valueOf(request.getStatus()) : TaskStatus.PENDING)
+                .priority(priority)
+                .status(status)
                 .dueDate(request.getDueDate())
                 .dueTime(request.getDueTime())
-                .recurrenceType(request.getRecurrenceType())
+                .recurrenceType(recurrenceType)
                 .recurrenceValue(request.getRecurrenceValue())
+                .completedAt(status == TaskStatus.COMPLETED ? LocalDateTime.now() : null)
                 .tags(tags)
                 .build();
 
@@ -67,8 +80,7 @@ public class TaskService {
 
     @Transactional
     public TaskResponse updateTask(Long userId, Long taskId, TaskRequest request) {
-        Task task = taskRepository.findByIdAndUserId(taskId, userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Task not found"));
+        Task task = findActiveTask(userId, taskId);
 
         if (request.getCategoryId() != null) {
             Category category = categoryRepository.findByIdAndUserId(request.getCategoryId(), userId)
@@ -80,13 +92,24 @@ public class TaskService {
 
         Set<Tag> tags = getOrCreateTags(userId, request.getTagNames(), task.getUser());
 
+        TaskStatus newStatus = request.getStatus() != null ? parseStatus(request.getStatus()) : task.getStatus();
+
         task.setTitle(request.getTitle());
         task.setDescription(request.getDescription());
-        task.setPriority(request.getPriority() != null ? TaskPriority.valueOf(request.getPriority()) : task.getPriority());
-        task.setStatus(request.getStatus() != null ? TaskStatus.valueOf(request.getStatus()) : task.getStatus());
+        task.setPriority(request.getPriority() != null ? parsePriority(request.getPriority()) : task.getPriority());
+        task.setStatus(newStatus);
+        if (newStatus == TaskStatus.COMPLETED && task.getCompletedAt() == null) {
+            task.setCompletedAt(LocalDateTime.now());
+        } else if (newStatus != TaskStatus.COMPLETED) {
+            task.setCompletedAt(null);
+        }
         task.setDueDate(request.getDueDate());
         task.setDueTime(request.getDueTime());
-        task.setRecurrenceType(request.getRecurrenceType());
+        if (request.getRecurrenceType() != null) {
+            task.setRecurrenceType(request.getRecurrenceType());
+        } else if (task.getRecurrenceType() == null) {
+            task.setRecurrenceType(RecurrenceType.NONE);
+        }
         task.setRecurrenceValue(request.getRecurrenceValue());
         task.setTags(tags);
 
@@ -95,16 +118,14 @@ public class TaskService {
 
     @Transactional
     public void deleteTask(Long userId, Long taskId) {
-        Task task = taskRepository.findByIdAndUserId(taskId, userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Task not found"));
+        Task task = findActiveTask(userId, taskId);
         task.setDeleted(true);
         taskRepository.save(task);
     }
 
     @Transactional(readOnly = true)
     public TaskResponse getTask(Long userId, Long taskId) {
-        Task task = taskRepository.findByIdAndUserId(taskId, userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Task not found"));
+        Task task = findActiveTask(userId, taskId);
         return mapToDto(task);
     }
 
@@ -127,8 +148,7 @@ public class TaskService {
 
     @Transactional
     public TaskResponse completeTask(Long userId, Long taskId) {
-        Task task = taskRepository.findByIdAndUserId(taskId, userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Task not found"));
+        Task task = findActiveTask(userId, taskId);
         task.setStatus(TaskStatus.COMPLETED);
         task.setCompletedAt(LocalDateTime.now());
         return mapToDto(taskRepository.save(task));
@@ -136,8 +156,7 @@ public class TaskService {
 
     @Transactional
     public TaskResponse updateTaskStatus(Long userId, Long taskId, TaskStatus status) {
-        Task task = taskRepository.findByIdAndUserId(taskId, userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Task not found"));
+        Task task = findActiveTask(userId, taskId);
         task.setStatus(status);
         if (status == TaskStatus.COMPLETED) {
             task.setCompletedAt(LocalDateTime.now());
@@ -145,6 +164,31 @@ public class TaskService {
             task.setCompletedAt(null);
         }
         return mapToDto(taskRepository.save(task));
+    }
+
+    private Task findActiveTask(Long userId, Long taskId) {
+        Task task = taskRepository.findByIdAndUserId(taskId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Task not found"));
+        if (task.isDeleted()) {
+            throw new ResourceNotFoundException("Task not found");
+        }
+        return task;
+    }
+
+    private TaskPriority parsePriority(String priority) {
+        try {
+            return TaskPriority.valueOf(priority.trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            throw new BadRequestException("Invalid priority: " + priority + ". Allowed values: LOW, MEDIUM, HIGH, URGENT");
+        }
+    }
+
+    private TaskStatus parseStatus(String status) {
+        try {
+            return TaskStatus.valueOf(status.trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            throw new BadRequestException("Invalid status: " + status + ". Allowed values: PENDING, IN_PROGRESS, COMPLETED, CANCELLED");
+        }
     }
 
     private Set<Tag> getOrCreateTags(Long userId, List<String> tagNames, User user) {

@@ -10,7 +10,7 @@ public final class BuildConfig {
   public static final int VERSION_CODE = 1;
   public static final String VERSION_NAME = "1.0.0";
   // Field from build type: debug
-  public static final String BASE_URL = "http://10.0.2.2:8080/api/";
+  public static final String BASE_URL = "https://taskflow-api-2d3q.onrender.com/api/";
   // Field from build type: debug
   public static final boolean LOG_ENABLED = true;
 }

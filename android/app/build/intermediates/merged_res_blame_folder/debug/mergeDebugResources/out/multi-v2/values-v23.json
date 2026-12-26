@@ -4,7 +4,17 @@
             "outputFile": "com.taskflow.android.app-mergeDebugResources-67:/values-v23/values-v23.xml",
             "map": [
                 {
-                    "source": "/Users/rajendra_kr_/.gradle/caches/8.11.1/transforms/9d5a638da26250e624f535688bb4739f/transformed/material-1.12.0/res/values-v23/values-v23.xml",
+                    "source": "/Users/rajendra_kr_/.gradle/caches/8.10/transforms/1e1475698f079f4a8fe9cb8780b0cabd/transformed/work-runtime-2.10.0/res/values-v23/values-v23.xml",
+                    "from": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,121",
+                        "endColumns": "65,62",
+                        "endOffsets": "116,179"
+                    }
+                },
+                {
+                    "source": "/Users/rajendra_kr_/.gradle/caches/8.10/transforms/34c53cea743cf7df36718dfff5f8a8de/transformed/material-1.12.0/res/values-v23/values-v23.xml",
                     "from": {
                         "startLines": "2,5,9,13,16,19,22,25,28,32",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4",
@@ -23,17 +33,7 @@
                     }
                 },
                 {
-                    "source": "/Users/rajendra_kr_/.gradle/caches/8.11.1/transforms/4fee1bb35f0e5225ab5243d0c2fbe8db/transformed/work-runtime-2.10.0/res/values-v23/values-v23.xml",
-                    "from": {
-                        "startLines": "2,3",
-                        "startColumns": "4,4",
-                        "startOffsets": "55,121",
-                        "endColumns": "65,62",
-                        "endOffsets": "116,179"
-                    }
-                },
-                {
-                    "source": "/Users/rajendra_kr_/.gradle/caches/8.11.1/transforms/46c31a6dd6c40c49b6e878ee252acf50/transformed/cardview-1.0.0/res/values-v23/values-v23.xml",
+                    "source": "/Users/rajendra_kr_/.gradle/caches/8.10/transforms/5f1f352183d322a9adba3737086f99ea/transformed/cardview-1.0.0/res/values-v23/values-v23.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",
@@ -52,7 +52,7 @@
                     }
                 },
                 {
-                    "source": "/Users/rajendra_kr_/.gradle/caches/8.11.1/transforms/81933541f2bc2c796a9b10776951fd21/transformed/appcompat-1.7.0/res/values-v23/values-v23.xml",
+                    "source": "/Users/rajendra_kr_/.gradle/caches/8.10/transforms/67c7da8e519b30c33983ea119c243305/transformed/appcompat-1.7.0/res/values-v23/values-v23.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,20,34,35,36,39,43,44,45,46",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4",

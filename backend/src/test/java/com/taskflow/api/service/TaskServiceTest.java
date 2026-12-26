@@ -5,7 +5,11 @@ import com.taskflow.api.dto.task.TaskRequest;
 import com.taskflow.api.dto.task.TaskResponse;
 import com.taskflow.api.entity.Task;
 import com.taskflow.api.entity.User;
+import com.taskflow.api.enums.RecurrenceType;
+import com.taskflow.api.enums.TaskPriority;
 import com.taskflow.api.enums.TaskStatus;
+import com.taskflow.api.exception.BadRequestException;
+import com.taskflow.api.exception.ResourceNotFoundException;
 import com.taskflow.api.repository.CategoryRepository;
 import com.taskflow.api.repository.TagRepository;
 import com.taskflow.api.repository.TaskRepository;
@@ -118,5 +122,89 @@ class TaskServiceTest {
 
         assertEquals(2, response.getContent().size());
         assertEquals(2, response.getTotalElements());
+    }
+
+    @Test
+    void testCreateTaskDefaultsRecurrenceAndEnums() {
+        TaskRequest request = new TaskRequest();
+        request.setTitle("Default Task");
+        User user = User.builder().id(1L).build();
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(taskRepository.save(any(Task.class))).thenAnswer(i -> i.getArgument(0));
+
+        TaskResponse response = taskService.createTask(1L, request);
+
+        assertEquals(TaskPriority.MEDIUM, response.getPriority());
+        assertEquals(TaskStatus.PENDING, response.getStatus());
+        assertEquals(RecurrenceType.NONE, response.getRecurrenceType());
+    }
+
+    @Test
+    void testCreateTaskInvalidPriorityThrowsBadRequest() {
+        TaskRequest request = new TaskRequest();
+        request.setTitle("Bad Priority");
+        request.setPriority("SUPER_URGENT");
+        User user = User.builder().id(1L).build();
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        assertThrows(BadRequestException.class, () -> taskService.createTask(1L, request));
+    }
+
+    @Test
+    void testCreateTaskInvalidStatusThrowsBadRequest() {
+        TaskRequest request = new TaskRequest();
+        request.setTitle("Bad Status");
+        request.setStatus("ARCHIVED");
+        User user = User.builder().id(1L).build();
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        assertThrows(BadRequestException.class, () -> taskService.createTask(1L, request));
+    }
+
+    @Test
+    void testCreateTaskLowercasePriorityAccepted() {
+        TaskRequest request = new TaskRequest();
+        request.setTitle("Lowercase Priority");
+        request.setPriority("high");
+        User user = User.builder().id(1L).build();
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(taskRepository.save(any(Task.class))).thenAnswer(i -> i.getArgument(0));
+
+        TaskResponse response = taskService.createTask(1L, request);
+
+        assertEquals(TaskPriority.HIGH, response.getPriority());
+    }
+
+    @Test
+    void testGetDeletedTaskThrowsNotFound() {
+        Task task = Task.builder().id(101L).title("Deleted").isDeleted(true).build();
+        when(taskRepository.findByIdAndUserId(101L, 1L)).thenReturn(Optional.of(task));
+
+        assertThrows(ResourceNotFoundException.class, () -> taskService.getTask(1L, 101L));
+    }
+
+    @Test
+    void testUpdateTaskPreservesRecurrenceAndUpdatesCompletedAt() {
+        TaskRequest request = new TaskRequest();
+        request.setTitle("Weekly Task");
+        request.setStatus("COMPLETED");
+
+        Task task = Task.builder()
+                .id(100L)
+                .title("Weekly Task")
+                .status(TaskStatus.PENDING)
+                .recurrenceType(RecurrenceType.WEEKLY)
+                .user(User.builder().id(1L).build())
+                .build();
+        when(taskRepository.findByIdAndUserId(100L, 1L)).thenReturn(Optional.of(task));
+        when(taskRepository.save(any(Task.class))).thenAnswer(i -> i.getArgument(0));
+
+        TaskResponse completed = taskService.updateTask(1L, 100L, request);
+        assertEquals(RecurrenceType.WEEKLY, completed.getRecurrenceType());
+        assertNotNull(completed.getCompletedAt());
+
+        request.setStatus("PENDING");
+        TaskResponse reopened = taskService.updateTask(1L, 100L, request);
+        assertNull(reopened.getCompletedAt());
     }
 }

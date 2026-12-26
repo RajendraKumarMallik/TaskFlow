@@ -71,6 +71,19 @@
 # ==================== MPAndroidChart ====================
 -keep class com.github.mikephil.charting.** { *; }
 
+# ==================== WorkManager ====================
+-keep class * extends androidx.work.Worker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+-keep class * extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+
+# ==================== EncryptedSharedPreferences / Tink ====================
+-keep class androidx.security.crypto.** { *; }
+-dontwarn com.google.crypto.tink.**
+-dontwarn com.google.errorprone.annotations.**
+
 # ==================== General ====================
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile

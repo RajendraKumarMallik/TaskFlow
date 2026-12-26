@@ -4,17 +4,7 @@
             "outputFile": "com.taskflow.android.app-mergeDebugResources-67:/values-night-v8/values-night-v8.xml",
             "map": [
                 {
-                    "source": "/Users/rajendra_kr_/.gradle/caches/8.11.1/transforms/996b50198d9148b30fd1b78e1b760a5a/transformed/core-splashscreen-1.0.1/res/values-night-v8/values-night-v8.xml",
-                    "from": {
-                        "startLines": "2",
-                        "startColumns": "4",
-                        "startOffsets": "55",
-                        "endColumns": "85",
-                        "endOffsets": "136"
-                    }
-                },
-                {
-                    "source": "/Users/rajendra_kr_/.gradle/caches/8.11.1/transforms/81933541f2bc2c796a9b10776951fd21/transformed/appcompat-1.7.0/res/values-night-v8/values-night-v8.xml",
+                    "source": "/Users/rajendra_kr_/.gradle/caches/8.10/transforms/67c7da8e519b30c33983ea119c243305/transformed/appcompat-1.7.0/res/values-night-v8/values-night-v8.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9",
                         "startColumns": "4,4,4,4,4,4,4,4",
@@ -31,7 +21,7 @@
                     }
                 },
                 {
-                    "source": "/Users/rajendra_kr_/.gradle/caches/8.11.1/transforms/9d5a638da26250e624f535688bb4739f/transformed/material-1.12.0/res/values-night-v8/values-night-v8.xml",
+                    "source": "/Users/rajendra_kr_/.gradle/caches/8.10/transforms/34c53cea743cf7df36718dfff5f8a8de/transformed/material-1.12.0/res/values-night-v8/values-night-v8.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -45,6 +35,16 @@
                         "startOffsets": "773,848,959,1048,1149,1256,1363,1462,1569,1672,1799,1887,2011,2113,2215,2331,2433,2547,2675,2791,2913,3049,3169,3303,3423,3535,4473,4590,4714,4844,4966,5104,5238,5354",
                         "endColumns": "74,110,88,100,106,106,98,106,102,126,87,123,101,101,115,101,113,127,115,121,135,119,133,119,111,125,116,123,129,121,137,133,115,119",
                         "endOffsets": "843,954,1043,1144,1251,1358,1457,1564,1667,1794,1882,2006,2108,2210,2326,2428,2542,2670,2786,2908,3044,3164,3298,3418,3530,3656,4585,4709,4839,4961,5099,5233,5349,5469"
+                    }
+                },
+                {
+                    "source": "/Users/rajendra_kr_/.gradle/caches/8.10/transforms/a31c652127b50d57024969cdd9c14940/transformed/core-splashscreen-1.0.1/res/values-night-v8/values-night-v8.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "85",
+                        "endOffsets": "136"
                     }
                 },
                 {

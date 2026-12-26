@@ -7,6 +7,18 @@ if (file("google-services.json").exists()) {
     apply plugin: 'com.google.gms.google-services'
 }
 
+// Load release signing credentials from android/keystore.properties (gitignored) or env vars
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+def releaseStoreFile = keystoreProperties['storeFile'] ?: System.getenv('KEYSTORE_FILE')
+def releaseStorePassword = keystoreProperties['storePassword'] ?: System.getenv('KEYSTORE_PASSWORD')
+def releaseKeyAlias = keystoreProperties['keyAlias'] ?: System.getenv('KEY_ALIAS')
+def releaseKeyPassword = keystoreProperties['keyPassword'] ?: System.getenv('KEY_PASSWORD')
+def hasReleaseSigning = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+
 android {
     namespace 'com.taskflow.android'
     compileSdk 35
@@ -28,18 +40,32 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         debug {
             debuggable true
-            buildConfigField "String", "BASE_URL", '"http://10.0.2.2:8080/api/"'
+            buildConfigField "String", "BASE_URL", '"https://taskflow-api-2d3q.onrender.com/api/"'
             buildConfigField "boolean", "LOG_ENABLED", "true"
         }
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            buildConfigField "String", "BASE_URL", '"https://your-production-url.com/api/"'
+            buildConfigField "String", "BASE_URL", '"https://taskflow-api-2d3q.onrender.com/api/"'
             buildConfigField "boolean", "LOG_ENABLED", "false"
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 

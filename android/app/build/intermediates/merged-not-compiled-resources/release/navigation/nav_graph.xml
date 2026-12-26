@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.taskflow.android.ui.home.HomeFragment"
+        android:label="@string/title_home" />
+
+    <fragment
+        android:id="@+id/taskListFragment"
+        android:name="com.taskflow.android.ui.task.TaskListFragment"
+        android:label="@string/title_tasks" />
+
+    <fragment
+        android:id="@+id/calendarFragment"
+        android:name="com.taskflow.android.ui.calendar.CalendarFragment"
+        android:label="@string/title_calendar" />
+
+    <fragment
+        android:id="@+id/categoriesFragment"
+        android:name="com.taskflow.android.ui.category.CategoryFragment"
+        android:label="@string/title_categories" />
+
+    <fragment
+        android:id="@+id/statisticsFragment"
+        android:name="com.taskflow.android.ui.statistics.StatisticsFragment"
+        android:label="@string/title_stats" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.taskflow.android.ui.profile.ProfileFragment"
+        android:label="@string/title_profile" />
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.taskflow.android.ui.settings.SettingsFragment"
+        android:label="@string/title_settings" />
+</navigation>
