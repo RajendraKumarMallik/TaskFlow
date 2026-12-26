@@ -15,6 +15,7 @@ public class HomeViewModel extends AndroidViewModel {
 
     private final TaskRepository taskRepository;
     private final LiveData<List<TaskEntity>> todayTasks;
+    private final LiveData<List<TaskEntity>> allTasks;
     private final LiveData<Integer> totalTasksCount;
     private final LiveData<Integer> completedTasksCount;
     private final LiveData<Integer> pendingTasksCount;
@@ -24,6 +25,7 @@ public class HomeViewModel extends AndroidViewModel {
         super(application);
         taskRepository = new TaskRepository(application);
         todayTasks = taskRepository.getTodayTasks();
+        allTasks = taskRepository.getAllTasks();
         totalTasksCount = taskRepository.getTotalTasksCount();
         completedTasksCount = taskRepository.getCompletedTasksCount();
         pendingTasksCount = taskRepository.getPendingTasksCount();
@@ -32,6 +34,10 @@ public class HomeViewModel extends AndroidViewModel {
 
     public LiveData<List<TaskEntity>> getTodayTasks() {
         return todayTasks;
+    }
+
+    public LiveData<List<TaskEntity>> getAllTasks() {
+        return allTasks;
     }
 
     public LiveData<Integer> getTotalTasksCount() {
