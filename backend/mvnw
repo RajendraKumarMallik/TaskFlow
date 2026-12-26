@@ -1,0 +1,82 @@
+#!/bin/sh
+# Maven Wrapper script — downloads Maven if not installed and runs it.
+# See https://maven.apache.org/wrapper/
+
+set -e
+
+MAVEN_PROJECTBASEDIR="${MAVEN_BASEDIR:-$(cd "$(dirname "$0")" && pwd)}"
+MAVEN_WRAPPER_PROPERTIES="$MAVEN_PROJECTBASEDIR/.mvn/wrapper/maven-wrapper.properties"
+
+if [ -f "$MAVEN_WRAPPER_PROPERTIES" ]; then
+    MAVEN_DIST_URL=$(grep '^distributionUrl=' "$MAVEN_WRAPPER_PROPERTIES" | head -n 1 | cut -d'=' -f2- | tr -d '\r')
+fi
+
+MAVEN_DIST_URL="${MAVEN_DIST_URL:-https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.tar.gz}"
+
+ARCHIVE_NAME="$(basename "$MAVEN_DIST_URL")"
+case "$ARCHIVE_NAME" in
+    *.tar.gz)
+        DIR_NAME="${ARCHIVE_NAME%-bin.tar.gz}"
+        DIR_NAME="${DIR_NAME%.tar.gz}"
+        ;;
+    *.tgz)
+        DIR_NAME="${ARCHIVE_NAME%-bin.tgz}"
+        DIR_NAME="${DIR_NAME%.tgz}"
+        ;;
+    *.zip)
+        DIR_NAME="${ARCHIVE_NAME%-bin.zip}"
+        DIR_NAME="${DIR_NAME%.zip}"
+        ;;
+    *)
+        echo "ERROR: Unsupported Maven distribution archive: $ARCHIVE_NAME" >&2
+        exit 1
+        ;;
+esac
+
+DISTS_DIR="$HOME/.m2/wrapper/dists"
+MAVEN_HOME="$DISTS_DIR/$DIR_NAME"
+
+if [ ! -x "$MAVEN_HOME/bin/mvn" ]; then
+    echo "Downloading Maven from $MAVEN_DIST_URL ..."
+    mkdir -p "$DISTS_DIR"
+    TMP_FILE="$(mktemp)"
+    trap 'rm -f "$TMP_FILE"' EXIT
+
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL -o "$TMP_FILE" "$MAVEN_DIST_URL"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -q -O "$TMP_FILE" "$MAVEN_DIST_URL"
+    else
+        echo "ERROR: Neither curl nor wget found. Install one to use the Maven wrapper." >&2
+        exit 1
+    fi
+
+    case "$ARCHIVE_NAME" in
+        *.tar.gz|*.tgz)
+            if ! command -v tar >/dev/null 2>&1; then
+                echo "ERROR: tar is required to extract $ARCHIVE_NAME." >&2
+                exit 1
+            fi
+            tar -xzf "$TMP_FILE" -C "$DISTS_DIR"
+            ;;
+        *.zip)
+            if ! command -v unzip >/dev/null 2>&1; then
+                echo "ERROR: unzip is required to extract $ARCHIVE_NAME." >&2
+                exit 1
+            fi
+            unzip -q -o "$TMP_FILE" -d "$DISTS_DIR"
+            ;;
+    esac
+
+    rm -f "$TMP_FILE"
+    trap - EXIT
+
+    if [ ! -x "$MAVEN_HOME/bin/mvn" ]; then
+        echo "ERROR: Expected Maven executable not found at $MAVEN_HOME/bin/mvn" >&2
+        exit 1
+    fi
+fi
+
+export MAVEN_HOME
+export PATH="$MAVEN_HOME/bin:$PATH"
+exec "$MAVEN_HOME/bin/mvn" "$@"

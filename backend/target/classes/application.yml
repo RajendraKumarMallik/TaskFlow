@@ -1,0 +1,69 @@
+# ==================== Application Configuration ====================
+spring:
+  application:
+    name: TaskFlow API
+  profiles:
+    active: dev
+
+  # ==================== JPA / Hibernate ====================
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+  # ==================== Jackson ====================
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    date-format: yyyy-MM-dd'T'HH:mm:ss
+    time-zone: UTC
+
+# ==================== Server ====================
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# ==================== JWT ====================
+app:
+  jwt:
+    secret: ${JWT_SECRET:VGFza0Zsb3dEZXZTZWNyZXRLZXlDaGFuZ2VUaGlzSW5Qcm9kdWN0aW9uTm93MTIz}
+    expiration: ${JWT_EXPIRATION:900000}
+    refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
+
+# ==================== CORS ====================
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:8080}
+
+# ==================== Actuator ====================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+# ==================== Swagger ====================
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+# ==================== Logging ====================
+logging:
+  level:
+    root: INFO
+    com.taskflow.api: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

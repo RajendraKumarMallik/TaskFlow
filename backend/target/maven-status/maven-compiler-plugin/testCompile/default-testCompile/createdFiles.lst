@@ -1,0 +1,5 @@
+com/taskflow/api/controller/TaskControllerTest.class
+com/taskflow/api/service/AuthServiceTest.class
+com/taskflow/api/TaskFlowApplicationTests.class
+com/taskflow/api/controller/AuthControllerTest.class
+com/taskflow/api/service/TaskServiceTest.class
