@@ -97,6 +97,20 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
 CREATE INDEX idx_refresh_tokens_token ON refresh_tokens(token);
 CREATE INDEX idx_refresh_tokens_user_id ON refresh_tokens(user_id);
 
+-- Password reset tokens table (stores SHA-256 hash only)
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id              BIGSERIAL       PRIMARY KEY,
+    user_id         BIGINT          NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash      VARCHAR(64)     NOT NULL UNIQUE,
+    expiry_date     TIMESTAMP       NOT NULL,
+    used            BOOLEAN         NOT NULL DEFAULT FALSE,
+    created_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_password_reset_tokens_hash ON password_reset_tokens(token_hash);
+CREATE INDEX idx_password_reset_tokens_user_id ON password_reset_tokens(user_id);
+
 -- ============================================================
 -- Default categories seed data (insert per user on registration)
 -- ============================================================

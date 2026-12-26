@@ -22,6 +22,19 @@ spring:
     date-format: yyyy-MM-dd'T'HH:mm:ss
     time-zone: UTC
 
+  # ==================== Mail (SMTP for password reset) ====================
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
 # ==================== Server ====================
 server:
   port: ${PORT:${SERVER_PORT:8080}}
@@ -35,6 +48,11 @@ app:
     secret: ${JWT_SECRET:VGFza0Zsb3dEZXZTZWNyZXRLZXlDaGFuZ2VUaGlzSW5Qcm9kdWN0aW9uTm93MTIz}
     expiration: ${JWT_EXPIRATION:900000}
     refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
+
+  # ==================== Password Reset ====================
+  password-reset:
+    expiration-minutes: ${PASSWORD_RESET_EXPIRATION_MINUTES:15}
+    from-email: ${MAIL_FROM:noreply@taskflow.app}
 
 # ==================== CORS ====================
   cors:

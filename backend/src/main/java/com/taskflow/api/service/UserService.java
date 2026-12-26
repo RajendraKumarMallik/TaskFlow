@@ -5,6 +5,7 @@ import com.taskflow.api.dto.user.UserResponse;
 import com.taskflow.api.entity.User;
 import com.taskflow.api.exception.BadRequestException;
 import com.taskflow.api.exception.ResourceNotFoundException;
+import com.taskflow.api.repository.PasswordResetTokenRepository;
 import com.taskflow.api.repository.RefreshTokenRepository;
 import com.taskflow.api.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
@@ -45,6 +47,7 @@ public class UserService {
             throw new ResourceNotFoundException("User not found");
         }
         refreshTokenRepository.deleteByUserId(userId);
+        passwordResetTokenRepository.deleteByUserId(userId);
         userRepository.deleteById(userId);
     }
 

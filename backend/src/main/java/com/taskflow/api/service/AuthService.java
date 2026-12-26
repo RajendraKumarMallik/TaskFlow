@@ -1,11 +1,13 @@
 package com.taskflow.api.service;
 import com.taskflow.api.dto.auth.*;
 import com.taskflow.api.dto.user.UserResponse;
+import com.taskflow.api.entity.PasswordResetToken;
 import com.taskflow.api.entity.RefreshToken;
 import com.taskflow.api.entity.User;
 import com.taskflow.api.exception.BadRequestException;
 import com.taskflow.api.exception.DuplicateResourceException;
 import com.taskflow.api.exception.ResourceNotFoundException;
+import com.taskflow.api.repository.PasswordResetTokenRepository;
 import com.taskflow.api.repository.UserRepository;
 import com.taskflow.api.security.JwtService;
 import com.taskflow.api.security.UserDetailsImpl;
@@ -17,6 +19,14 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.Base64;
+import java.util.HexFormat;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -28,9 +38,16 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final RefreshTokenService refreshTokenService;
     private final CategoryService categoryService;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final EmailService emailService;
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     @Value("${app.jwt.expiration:86400000}")
     private long jwtExpiration;
+
+    @Value("${app.password-reset.expiration-minutes:15}")
+    private long passwordResetExpirationMinutes;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -84,21 +101,73 @@ public class AuthService {
         return buildAuthResponse(user, jwtToken, refreshToken.getToken());
     }
 
+    @Transactional
     public void forgotPassword(ForgotPasswordRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + request.getEmail()));
-        // Normally generate a token, save to DB, send email. For now just log it.
-        log.info("Password reset requested for user: {}", user.getEmail());
+        Optional<User> userOpt = userRepository.findByEmail(request.getEmail());
+        if (userOpt.isEmpty()) {
+            // Do not leak whether an email is registered
+            log.debug("Password reset requested for unregistered email");
+            return;
+        }
+
+        User user = userOpt.get();
+        // Invalidate any previous unused reset tokens for this user
+        passwordResetTokenRepository.deleteByUserId(user.getId());
+
+        String rawToken = generateSecureToken();
+        String tokenHash = hashToken(rawToken);
+
+        PasswordResetToken resetToken = PasswordResetToken.builder()
+                .user(user)
+                .tokenHash(tokenHash)
+                .expiryDate(LocalDateTime.now().plusMinutes(passwordResetExpirationMinutes))
+                .used(false)
+                .build();
+        passwordResetTokenRepository.save(resetToken);
+
+        emailService.sendPasswordResetEmail(user.getEmail(), user.getName(), rawToken, user.getId());
     }
 
+    @Transactional
     public void resetPassword(ResetPasswordRequest request) {
-        // Validate token (mocked for now)
-        if (request.getToken() == null || request.getToken().isEmpty()) {
-            throw new BadRequestException("Invalid token");
+        if (request.getToken() == null || request.getToken().isBlank()) {
+            throw new BadRequestException("Invalid or expired reset token");
         }
-        // Assuming token validation passed, update password (need email from token typically)
-        // Here we just log for now as per requirements
-        log.info("Resetting password with token: {}", request.getToken());
+
+        String tokenHash = hashToken(request.getToken().trim());
+        PasswordResetToken resetToken = passwordResetTokenRepository.findByTokenHash(tokenHash)
+                .orElseThrow(() -> new BadRequestException("Invalid or expired reset token"));
+
+        if (resetToken.isUsed() || resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
+            throw new BadRequestException("Invalid or expired reset token");
+        }
+
+        User user = resetToken.getUser();
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
+
+        resetToken.setUsed(true);
+        passwordResetTokenRepository.save(resetToken);
+
+        // Revoke all existing refresh tokens so compromised sessions are logged out
+        refreshTokenService.revokeAllUserTokens(user.getId());
+        log.info("Password reset completed for userId={}", user.getId());
+    }
+
+    private String generateSecureToken() {
+        byte[] bytes = new byte[32];
+        SECURE_RANDOM.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    static String hashToken(String rawToken) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("SHA-256 algorithm unavailable", ex);
+        }
     }
 
     private AuthResponse buildAuthResponse(User user, String jwtToken, String refreshToken) {

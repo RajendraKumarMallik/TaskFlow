@@ -1,12 +1,17 @@
 package com.taskflow.api.service;
 
 import com.taskflow.api.dto.auth.AuthResponse;
+import com.taskflow.api.dto.auth.ForgotPasswordRequest;
 import com.taskflow.api.dto.auth.LoginRequest;
 import com.taskflow.api.dto.auth.RegisterRequest;
+import com.taskflow.api.dto.auth.ResetPasswordRequest;
+import com.taskflow.api.entity.PasswordResetToken;
 import com.taskflow.api.entity.RefreshToken;
 import com.taskflow.api.entity.User;
+import com.taskflow.api.exception.BadRequestException;
 import com.taskflow.api.exception.DuplicateResourceException;
 import com.taskflow.api.exception.ResourceNotFoundException;
+import com.taskflow.api.repository.PasswordResetTokenRepository;
 import com.taskflow.api.repository.UserRepository;
 import com.taskflow.api.security.JwtService;
 import org.junit.jupiter.api.Test;
@@ -36,6 +41,8 @@ class AuthServiceTest {
     @Mock private AuthenticationManager authenticationManager;
     @Mock private RefreshTokenService refreshTokenService;
     @Mock private CategoryService categoryService;
+    @Mock private PasswordResetTokenRepository passwordResetTokenRepository;
+    @Mock private EmailService emailService;
 
     @InjectMocks
     private AuthService authService;
@@ -107,5 +114,83 @@ class AuthServiceTest {
                 .thenThrow(new BadCredentialsException("Bad credentials"));
 
         assertThrows(BadCredentialsException.class, () -> authService.login(request));
+    }
+
+    @Test
+    void testForgotPasswordExistingUserSavesHashedTokenAndSendsEmail() {
+        ForgotPasswordRequest request = new ForgotPasswordRequest();
+        request.setEmail("test@example.com");
+        User user = User.builder().id(1L).name("Test User").email("test@example.com").build();
+        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
+
+        authService.forgotPassword(request);
+
+        verify(passwordResetTokenRepository).deleteByUserId(1L);
+        verify(passwordResetTokenRepository).save(any(PasswordResetToken.class));
+        verify(emailService).sendPasswordResetEmail(eq("test@example.com"), eq("Test User"), anyString(), eq(1L));
+    }
+
+    @Test
+    void testForgotPasswordUnknownEmailSilentlySucceeds() {
+        ForgotPasswordRequest request = new ForgotPasswordRequest();
+        request.setEmail("unknown@example.com");
+        when(userRepository.findByEmail("unknown@example.com")).thenReturn(Optional.empty());
+
+        assertDoesNotThrow(() -> authService.forgotPassword(request));
+        verify(passwordResetTokenRepository, never()).save(any());
+        verify(emailService, never()).sendPasswordResetEmail(any(), any(), any(), any());
+    }
+
+    @Test
+    void testResetPasswordSuccessUpdatesPasswordMarksUsedAndRevokesSessions() {
+        String rawToken = "valid-raw-token";
+        String tokenHash = AuthService.hashToken(rawToken);
+        User user = User.builder().id(1L).email("test@example.com").password("oldHash").build();
+        PasswordResetToken resetToken = PasswordResetToken.builder()
+                .user(user)
+                .tokenHash(tokenHash)
+                .expiryDate(LocalDateTime.now().plusMinutes(10))
+                .used(false)
+                .build();
+
+        when(passwordResetTokenRepository.findByTokenHash(tokenHash)).thenReturn(Optional.of(resetToken));
+        when(passwordEncoder.encode("NewPassword123!")).thenReturn("newEncodedHash");
+
+        ResetPasswordRequest request = new ResetPasswordRequest();
+        request.setToken(rawToken);
+        request.setNewPassword("NewPassword123!");
+
+        authService.resetPassword(request);
+
+        assertEquals("newEncodedHash", user.getPassword());
+        assertTrue(resetToken.isUsed());
+        verify(userRepository).save(user);
+        verify(passwordResetTokenRepository).save(resetToken);
+        verify(refreshTokenService).revokeAllUserTokens(1L);
+    }
+
+    @Test
+    void testResetPasswordExpiredOrUsedTokenThrowsBadRequest() {
+        String rawToken = "expired-token";
+        String tokenHash = AuthService.hashToken(rawToken);
+        PasswordResetToken expired = PasswordResetToken.builder()
+                .user(User.builder().id(1L).build())
+                .tokenHash(tokenHash)
+                .expiryDate(LocalDateTime.now().minusMinutes(1))
+                .used(false)
+                .build();
+        when(passwordResetTokenRepository.findByTokenHash(tokenHash)).thenReturn(Optional.of(expired));
+
+        ResetPasswordRequest request = new ResetPasswordRequest();
+        request.setToken(rawToken);
+        request.setNewPassword("NewPassword123!");
+
+        assertThrows(BadRequestException.class, () -> authService.resetPassword(request));
+        verify(userRepository, never()).save(any());
+        verify(refreshTokenService, never()).revokeAllUserTokens(any());
+
+        expired.setExpiryDate(LocalDateTime.now().plusMinutes(10));
+        expired.setUsed(true);
+        assertThrows(BadRequestException.class, () -> authService.resetPassword(request));
     }
 }
