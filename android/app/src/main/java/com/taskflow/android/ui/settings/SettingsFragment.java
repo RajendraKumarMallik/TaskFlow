@@ -62,8 +62,8 @@ public class SettingsFragment extends Fragment {
 
         rowReminder.setOnClickListener(v -> showReminderPicker());
         rowAbout.setOnClickListener(v -> showAboutDialog());
-        rowPrivacy.setOnClickListener(v -> openUrl("https://taskflow.app/privacy"));
-        rowTerms.setOnClickListener(v -> openUrl("https://taskflow.app/terms"));
+        rowPrivacy.setOnClickListener(v -> openUrl("https://rajendrakumarmallik.github.io/TaskFlow/privacy-policy.html"));
+        rowTerms.setOnClickListener(v -> openUrl("https://rajendrakumarmallik.github.io/TaskFlow/terms.html"));
 
         tvAppVersion.setText("v" + BuildConfig.VERSION_NAME);
     }

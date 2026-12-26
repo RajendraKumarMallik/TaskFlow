@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>TaskFlow — Delete Account &amp; Data</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --text: #1f2328;
+      --muted: #59636e;
+      --accent: #1976d2;
+      --border: #d0d7de;
+      --danger: #d32f2f;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --accent: #58a6ff;
+        --border: #30363d;
+        --danger: #f85149;
+      }
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 760px;
+      margin: 32px auto;
+      padding: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    h1 { margin-top: 0; }
+    h2 { margin-top: 28px; font-size: 1.2rem; }
+    a { color: var(--accent); }
+    .note {
+      border-left: 4px solid var(--danger);
+      padding: 10px 14px;
+      background: rgba(211, 47, 47, 0.08);
+      border-radius: 4px;
+    }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Delete Your TaskFlow Account</h1>
+    <p class="meta">App Package: <code>com.taskflow.android</code> &middot; Last updated: December 27, 2026</p>
+
+    <p>You can permanently delete your TaskFlow account and all associated server data at any time.</p>
+
+    <h2>Option 1: Delete Directly Inside the App (Instant)</h2>
+    <ol>
+      <li>Open <strong>TaskFlow</strong> and sign in to your account.</li>
+      <li>Tap the <strong>Profile</strong> tab in the bottom navigation bar.</li>
+      <li>Tap <strong>Delete Account</strong> and confirm.</li>
+    </ol>
+    <p>This calls <code>DELETE /api/users/me</code> and immediately removes your account from our servers.</p>
+
+    <h2>Option 2: Request Deletion Without the App</h2>
+    <p>If you no longer have access to the app, submit an account deletion request at <a href="https://github.com/RajendraKumarMallik/TaskFlow/issues">github.com/RajendraKumarMallik/TaskFlow/issues</a> (without posting your password; include only that you request deletion of your TaskFlow account).</p>
+
+    <h2>What Data Is Deleted</h2>
+    <ul>
+      <li>Your user profile (name, email, hashed password)</li>
+      <li>All tasks, notes, due dates, and completion history</li>
+      <li>All custom and default categories and tags</li>
+      <li>All active refresh tokens and password reset tokens</li>
+    </ul>
+
+    <p class="note"><strong>Permanent action:</strong> Account deletion is immediate and cannot be undone. Uninstall the app (or clear app storage in Android Settings) to remove any locally cached tasks on your device.</p>
+
+    <p class="meta"><a href="index.html">&larr; Back to TaskFlow Legal</a> &middot; <a href="privacy-policy.html">Privacy Policy</a></p>
+  </main>
+</body>
+</html>

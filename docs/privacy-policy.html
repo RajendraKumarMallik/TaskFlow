@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>TaskFlow — Privacy Policy</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --text: #1f2328;
+      --muted: #59636e;
+      --accent: #1976d2;
+      --border: #d0d7de;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --accent: #58a6ff;
+        --border: #30363d;
+      }
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 760px;
+      margin: 32px auto;
+      padding: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    h1 { margin-top: 0; }
+    h2 { margin-top: 28px; font-size: 1.2rem; }
+    a { color: var(--accent); }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Privacy Policy for TaskFlow</h1>
+    <p class="meta">Effective Date: December 27, 2026 &middot; App Package: <code>com.taskflow.android</code></p>
+
+    <p>TaskFlow (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) respects your privacy. This Privacy Policy explains what information the TaskFlow Android application collects, how we use and protect it, and how you can manage or delete your data.</p>
+
+    <h2>1. Information We Collect</h2>
+    <ul>
+      <li><strong>Account Information:</strong> Your name, email address, and password (stored exclusively as a secure BCrypt hash — never in plain text).</li>
+      <li><strong>User-Generated Content:</strong> Tasks, descriptions, due dates/times, priority levels, statuses, recurrence settings, categories, and tags that you create in the app.</li>
+      <li><strong>Authentication Tokens:</strong> Short-lived JWT access tokens and refresh tokens stored securely on your device using Android <code>EncryptedSharedPreferences</code> to keep you signed in.</li>
+    </ul>
+    <p>TaskFlow does <strong>not</strong> sell your personal data, display third-party ads, or track your location.</p>
+
+    <h2>2. How We Use Your Information</h2>
+    <ul>
+      <li>To create and authenticate your account.</li>
+      <li>To store, display, and synchronize your tasks and categories across offline and online sessions.</li>
+      <li>To schedule local task reminders and notifications on your device.</li>
+      <li>To process password reset requests when email delivery is enabled (using single-use, SHA-256 hashed tokens that expire after 15 minutes).</li>
+    </ul>
+
+    <h2>3. Data Storage &amp; Security</h2>
+    <ul>
+      <li><strong>In Transit:</strong> All communication between the TaskFlow app and our backend API is encrypted using HTTPS/TLS.</li>
+      <li><strong>On Server:</strong> Account and task data are stored in a managed PostgreSQL database hosted on Render. Passwords are hashed with BCrypt, and reset tokens are hashed with SHA-256.</li>
+      <li><strong>On Device:</strong> Tasks and categories are cached locally in an Android Room database for offline access. Authentication tokens are stored using <code>EncryptedSharedPreferences</code>.</li>
+    </ul>
+
+    <h2>4. Data Sharing &amp; Service Providers</h2>
+    <p>We do not sell or rent your data. We rely only on infrastructure providers strictly necessary to operate TaskFlow (cloud application &amp; PostgreSQL database hosting on Render, and optional SMTP email delivery solely for password reset emails if configured).</p>
+
+    <h2>5. Device Permissions</h2>
+    <ul>
+      <li><strong>INTERNET / ACCESS_NETWORK_STATE:</strong> Sync tasks and categories with your account.</li>
+      <li><strong>POST_NOTIFICATIONS:</strong> Show task reminder notifications you configure.</li>
+      <li><strong>SCHEDULE_EXACT_ALARM / RECEIVE_BOOT_COMPLETED:</strong> Trigger reminders on time and reschedule them after a device restart.</li>
+      <li><strong>VIBRATE / WAKE_LOCK:</strong> Deliver reminder alerts reliably.</li>
+    </ul>
+
+    <h2>6. Data Retention &amp; Account Deletion</h2>
+    <p>We retain your account and task data until you delete your account. You can permanently delete your account and all associated data (tasks, categories, tags, refresh tokens, and password reset tokens) at any time from inside the app or by following the instructions on our <a href="delete-account.html">Account Deletion page</a>.</p>
+
+    <h2>7. Children&rsquo;s Privacy</h2>
+    <p>TaskFlow is not directed to children under 13, and we do not knowingly collect personal information from children under 13.</p>
+
+    <h2>8. Changes to This Policy</h2>
+    <p>We may update this Privacy Policy from time to time. Changes will be posted on this page with an updated effective date.</p>
+
+    <h2>9. Contact Us</h2>
+    <p>If you have questions or privacy requests, please open an issue at <a href="https://github.com/RajendraKumarMallik/TaskFlow/issues">github.com/RajendraKumarMallik/TaskFlow/issues</a>.</p>
+
+    <p class="meta"><a href="index.html">&larr; Back to TaskFlow Legal</a></p>
+  </main>
+</body>
+</html>
