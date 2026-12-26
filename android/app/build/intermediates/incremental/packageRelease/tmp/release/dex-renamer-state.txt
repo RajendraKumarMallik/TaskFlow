@@ -1,4 +1,0 @@
-#Sun Dec 27 00:32:23 IST 2026
-base.0=/Users/rajendra_kr_/Documents/practice/Apps/TaskFlow/android/app/build/intermediates/dex/release/minifyReleaseWithR8/classes.dex
-path.0=classes.dex
-renamed.0=classes.dex

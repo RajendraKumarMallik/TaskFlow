@@ -1,0 +1,63 @@
+# ==================== General ====================
+*.class
+*.log
+*.jar
+!android/gradle/wrapper/gradle-wrapper.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+.DS_Store
+Thumbs.db
+
+# ==================== Environment ====================
+.env
+.env.local
+.env.production
+*.env
+!.env.example
+
+# ==================== IDE ====================
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.swp
+*.swo
+*~
+
+# ==================== Backend (Maven / Spring Boot) ====================
+backend/target/
+backend/*.log
+backend/logs/
+
+# ==================== Android ====================
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+android/.externalNativeBuild/
+android/.cxx/
+android/app/release/
+android/app/debug/
+android/*.apk
+android/*.aab
+
+# Signing
+android/*.jks
+android/*.keystore
+android/app/*.jks
+android/app/*.keystore
+android/keystore.properties
+
+# ==================== Docker ====================
+docker-compose.override.yml
+
+# ==================== Secrets ====================
+*.pem
+*.key
+*.crt
+google-services.json
